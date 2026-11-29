@@ -1,5 +1,6 @@
 package me.halflove.lootllama.managers
 
+import me.halflove.lootllama.Main
 import me.halflove.lootllama.misc.DropItem
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
@@ -84,6 +85,17 @@ object LlamaAbilities {
         llama.addPotionEffect(PotionEffect(PotionEffectType.SPEED, 150, 3))
     }
 
+    fun rollForReward(attacker: Player) {
+        val rangeLimit = 3
+        val randomNumber = (0..rangeLimit).random()
+        if (randomNumber != rangeLimit) return
+        var selectedRewardCommand = Main.instance.lootTable.random()
+        selectedRewardCommand = selectedRewardCommand.replace("%player%", attacker.name)
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), selectedRewardCommand)
+        attacker.playSound(attacker.location, Sound.ENTITY_COW_HURT, 2.0F, 2.0F);
+        attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7&oYou pull some loot from Larry's fur! Ouch!"))
+    }
+
     fun grabLoot(attacker: Player) {
         attacker.inventory.addItem(DropItem.getRandomItem())
         attacker.playSound(attacker.location, Sound.ENTITY_COW_HURT, 2.0F, 2.0F);
@@ -96,12 +108,12 @@ object LlamaAbilities {
         attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', "&e&oYou yank a Vote Crate Key from behind Larry's ear! MOOOOOOOO!"))
     }
 
-    fun grabRareKey(attacker: Player, mostHits: Int) {
+    fun grabWinnerAward(attacker: Player, mostHits: Int) {
 
         val randomNumber = (0..3).random()
 
         if (randomNumber == 0) {
-            grabLegendaryKey(attacker, mostHits)
+            //grabLegendaryKey(attacker, mostHits)
         } else {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p RareCrate 1 ${attacker.name}")
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "essentials:broadcast &b${attacker.name}&f hit Larry the most times and earned a &l&6Rare Crate Key&r&f (${mostHits} total hits)!")
@@ -111,22 +123,16 @@ object LlamaAbilities {
         }
     }
 
-    fun grabLegendaryKey(attacker: Player, mostHits: Int) {
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p LegendaryCrate 1 ${attacker.name}")
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "essentials:broadcast &5${attacker.name}&f hit Larry the most times and earned a &l&5Legendary Crate Key&r&f (${mostHits} total hits)!")
-        for(player: Player in Bukkit.getOnlinePlayers()) {
-            player.playSound(player.location, Sound.UI_TOAST_CHALLENGE_COMPLETE, 2.0F, 0.0F)
-        }
-    }
+    fun grabFinisherAward(player: Player, hits: Int, mostHits: Int) {
 
-    fun grabParticipationAward(player: Player, hits: Int, mostHits: Int) {
+        val rareLootOnlineRequirement = Main.instance.config.getInt("rewards.winner.rare-loot-online-requirement", 21)
 
         when (hits) {
             mostHits -> {
-                if (Bukkit.getOnlinePlayers().size >= 21) {
-                    grabLegendaryKey(player, hits)
+                if (Bukkit.getOnlinePlayers().size >= rareLootOnlineRequirement) {
+                    //grabLegendaryKey(player, hits)
                 } else {
-                    grabRareKey(player, hits)
+                    //grabRareKey(player, hits)
                 }
             }
             in 35..Int.MAX_VALUE -> {

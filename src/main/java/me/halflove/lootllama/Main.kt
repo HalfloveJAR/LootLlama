@@ -17,7 +17,8 @@ import org.bukkit.plugin.java.JavaPlugin
 
 class Main: JavaPlugin() {
 
-    val abilityTable: ArrayList<String> = arrayListOf();
+    val abilityTable: ArrayList<String> = arrayListOf(); // List of string keys
+    val lootTable: ArrayList<String> = arrayListOf(); // List of command strings
 
     override fun onEnable(){
         saveDefaultConfig()
@@ -26,6 +27,7 @@ class Main: JavaPlugin() {
         Storage.createDataFile(this)
         DropItem.generateLootTable()
         generateAbilityTable()
+        generateLootTable()
     }
 
     companion object {
@@ -43,6 +45,18 @@ class Main: JavaPlugin() {
             while (abilityWeight > 0) {
                 abilityWeight -= 1
                 abilityTable.add(key)
+            }
+        }
+    }
+
+    private fun generateLootTable() {
+        val configuredLootCommands = config.getStringList("rewards.normal-loot")
+        for (reward in configuredLootCommands) {
+            var command = reward.split(";")[0]
+            var weight: Int = command.split(";")[1].toInt()
+            while(weight > 0) {
+                weight -= 1
+                lootTable.add(command)
             }
         }
     }

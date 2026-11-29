@@ -1,5 +1,9 @@
 entity:
   name: "&c&lL&6&la&e&lr&a&lr&b&ly"
+  health-per-player: 15.0
+  max-natural-health: 220.0
+  # When the entity receives a powerup, the HP gain bypasses the max-natural-health
+  health-per-powerup: 50
 
 # Event chances are rolled every time the boss entity is hit by a player
 # The higher number for chance, the rarer
@@ -13,3 +17,49 @@ events:
     warp: 2
     grab-loot: 2
     grab-key: 1
+
+messages:
+  starts-soon: ""
+
+rewards:
+  # Command to run, separate with a semicolon to add weight
+  # Ex: somecommand;2, anothercmd;5, etc...
+  # Use %player% for the player's name
+  # You can also use number ranges by doing 1-5 for example
+  normal-loot:
+    - crazycrates give p VoteCrate 1-2 %player%;5
+    - crazycrates give p RareCrate 1-2 %player%;1
+    - give %player% minecraft:diamond 1-2;5
+    - give %player% minecraft:iron_ingot 8-18;5
+    - give %player% minecraft:gold_ingot 16-32;5
+    - give %player% minecraft:emerald 4-8;5
+    - give %player% minecraft:experience_bottle 6-12;5
+    - give %player% minecraft:echo_shard 1-3;3
+  winner:
+    message: ""
+    loot:
+    - test
+    - test
+    # Setting this to 0 will disable rare loot
+    rare-loot-online-requirement: 21
+    rare-loot:
+      - test
+      - test
+  runner-up:
+    min: 34
+    max: 10
+    message: ""
+    loot:
+      - test
+  participation:
+    min: 34
+    max: 10
+    message: ""
+    loot:
+      - test
+  low-effort:
+    min: 34
+    max: 10
+    message: ""
+    loot:
+      - test

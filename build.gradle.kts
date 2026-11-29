@@ -1,11 +1,11 @@
 plugins {
-    kotlin("jvm") version "2.3.21"
+    kotlin("jvm") version "2.4.10"
     id("com.gradleup.shadow") version "8.3.5"
     id("xyz.jpenilla.run-paper") version "3.0.2"
 }
 
 group = "net.halflove"
-version = "1.6"
+version = "1.7"
 
 repositories {
     mavenCentral()

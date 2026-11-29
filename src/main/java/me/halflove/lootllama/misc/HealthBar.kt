@@ -1,5 +1,6 @@
 package me.halflove.lootllama.misc
 
+import me.halflove.lootllama.Main
 import org.bukkit.Bukkit
 
 /*
@@ -13,13 +14,16 @@ import org.bukkit.Bukkit
 
 object HealthBar {
 
+    val healthPerPlayer = Main.instance.config.getDouble("entity.health-per-player", 15.0)
+    val maxNaturalHealth = Main.instance.config.getDouble("entity.max-natural-health", 220.0)
+
     // Get the current max health at a specific moment in time
     fun calcMaxHealth(): Double {
         var hp: Double = 0.0
         for(player in Bukkit.getOnlinePlayers()){
-            hp += 14.5
+            hp += healthPerPlayer
         }
-        if (hp > 200) hp = 200.0;
+        if (hp > maxNaturalHealth) return maxNaturalHealth;
         return hp
     }
 
