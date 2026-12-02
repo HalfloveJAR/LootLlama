@@ -1,3 +1,5 @@
+countdown-time: 25
+
 entity:
   name: "&c&lL&6&la&e&lr&a&lr&b&ly"
   health-per-player: 15.0
@@ -27,24 +29,27 @@ rewards:
   # Use %player% for the player's name
   # You can also use number ranges by doing 1-5 for example
   normal-loot:
-    - crazycrates give p VoteCrate 1-2 %player%;5
-    - crazycrates give p RareCrate 1-2 %player%;1
-    - give %player% minecraft:diamond 1-2;5
-    - give %player% minecraft:iron_ingot 8-18;5
-    - give %player% minecraft:gold_ingot 16-32;5
-    - give %player% minecraft:emerald 4-8;5
-    - give %player% minecraft:experience_bottle 6-12;5
-    - give %player% minecraft:echo_shard 1-3;3
-  winner:
-    message: ""
+    message: "&7&oYou pull some loot from Larry's fur! Ouch!"
     loot:
-    - test
-    - test
-    # Setting this to 0 will disable rare loot
-    rare-loot-online-requirement: 21
+      - crazycrates give p VoteCrate 1-2 %player%;5
+      - crazycrates give p RareCrate 1-2 %player%;1
+      - give %player% minecraft:diamond 1-2;5
+      - give %player% minecraft:iron_ingot 8-18;5
+      - give %player% minecraft:gold_ingot 16-32;5
+      - give %player% minecraft:emerald 4-8;5
+      - give %player% minecraft:experience_bottle 6-12;5
+      - give %player% minecraft:echo_shard 1-3;3
+  winner:
+    common-message: ""
+    common-loot:
+      - crazycrates give p RareCrate 4-6 %player%;2
+      - points give %player% 400;1
+    players-required-for-rare: 21
+    rare-message: ""
     rare-loot:
-      - test
-      - test
+      - crazycrates give p LegendaryCrate 1 %player%;48
+      - crazycrates give p Spectral 1 %player%;1
+      - crazycrates give p ParticleCrate 1 %player%;1
   runner-up:
     min: 34
     max: 10

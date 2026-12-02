@@ -38,6 +38,14 @@ class Main: JavaPlugin() {
         instance = this
     }
 
+    fun reloadPlugin() {
+        reloadConfig()
+        Storage.reloadDataFile()
+        generateAbilityTable()
+        generateLootTable()
+        DropItem.generateLootTable()
+    }
+
     private fun generateAbilityTable() {
         val abilityConfigKeys = config.getConfigurationSection("events.ability-weight")?.getKeys(false).orEmpty()
         for (key in abilityConfigKeys) {
@@ -50,10 +58,10 @@ class Main: JavaPlugin() {
     }
 
     private fun generateLootTable() {
-        val configuredLootCommands = config.getStringList("rewards.normal-loot")
+        val configuredLootCommands = config.getStringList("rewards.normal-loot.loot")
         for (reward in configuredLootCommands) {
             var command = reward.split(";")[0]
-            var weight: Int = command.split(";")[1].toInt()
+            var weight: Int = reward.split(";")[1].toInt()
             while(weight > 0) {
                 weight -= 1
                 lootTable.add(command)

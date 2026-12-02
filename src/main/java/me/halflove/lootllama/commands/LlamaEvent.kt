@@ -1,5 +1,6 @@
 package me.halflove.lootllama.commands
 
+import me.halflove.lootllama.Main
 import me.halflove.lootllama.managers.LlamaAbilities
 import me.halflove.lootllama.managers.LlamaSpawn
 import me.halflove.lootllama.misc.Storage
@@ -93,16 +94,29 @@ class LlamaEvent: CommandExecutor {
     }
 
     override fun onCommand(sender: CommandSender, command: Command, label: String, args: Array<out String>): Boolean {
-        if(sender.hasPermission("mcf.admin") && args.isEmpty()){
-            countdown(sender, 25)
-        }else if(sender.isOp && args[0] == "setspawn"){
+        if(!sender.hasPermission("mcf.admin")) return true;
+
+        if(args.isEmpty()) {
+            val countdownTime = Main.instance.config.getInt("countdown-time", 25)
+            countdown(sender, countdownTime)
+            return true;
+        }
+
+        if (args[0] == "setspawn") {
             val player: Player = sender as Player
             Storage.addDataToFile("spawn.world", player.world.name)
             Storage.addDataToFile("spawn.x", player.location.x)
             Storage.addDataToFile("spawn.y", player.location.y)
             Storage.addDataToFile("spawn.z", player.location.z)
             sender.sendMessage("Llama spawn set successfully")
+            return true;
         }
+
+        if (args[0] == "reload") {
+            Main.instance.reloadPlugin()
+            sender.sendMessage("Reloaded data files and configurations")
+        }
+
         return true
     }
 }

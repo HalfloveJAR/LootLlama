@@ -45,18 +45,19 @@ class Events: Listener {
                 }
 
                 // itemDrop function handles its own drop rate logic
-                DropItem.itemDrop(event.entity.location)
+                // DropItem.itemDrop(event.entity.location)
 
                 val randomNumber = (0..abilityChance).random()
                 if(randomNumber == 0) {
+                    Main.instance.logger.info("Successful event roll")
                     val randomAbility = Main.instance.abilityTable.random()
                     when (randomAbility) {
                         "baby" -> LlamaAbilities.baby(event.entity as Llama)
                         "super-speed" -> LlamaAbilities.superSpeed(event.entity as Llama)
                         "knockback" -> LlamaAbilities.knockback(event.entity as Llama)
                         "warp" -> LlamaAbilities.warp(event.entity as Llama, event.damager as Player)
-                        "grab-loot" -> LlamaAbilities.grabLoot(event.damager as Player)
-                        "grab-key" -> LlamaAbilities.grabKey(event.damager as Player)
+                        "grab-loot" -> LlamaAbilities.rollForReward(event.damager as Player)
+                        "grab-key" -> return // Unused for now
                     }
                 }
                 event.damage = 1.0
@@ -94,15 +95,11 @@ class Events: Listener {
             for(player: Player in Bukkit.getOnlinePlayers()) {
                 playerCount += 1
                 if (playerHitCount.containsKey(player) && player != playerWithMostHits) {
-                    LlamaAbilities.grabParticipationAward(player, playerHitCount[player]!!, mostHits)
+                    LlamaAbilities.grabFinisherAward(player, playerHitCount[player]!!, mostHits)
                 }
             }
 
-            if (playerCount >= 21) {
-                LlamaAbilities.grabLegendaryKey(playerWithMostHits, mostHits)
-            } else {
-                LlamaAbilities.grabRareKey(playerWithMostHits, mostHits)
-            }
+            LlamaAbilities.grabWinnerAward(playerWithMostHits, mostHits, playerCount)
 
             playerHitCount.clear()
         }

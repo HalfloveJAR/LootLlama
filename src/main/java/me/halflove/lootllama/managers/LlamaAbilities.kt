@@ -86,29 +86,19 @@ object LlamaAbilities {
     }
 
     fun rollForReward(attacker: Player) {
-        val rangeLimit = 3
+        Main.instance.logger.info("Rolling for reward")
+        /*val rangeLimit = 3
         val randomNumber = (0..rangeLimit).random()
-        if (randomNumber != rangeLimit) return
+        if (randomNumber != rangeLimit) return*/
         var selectedRewardCommand = Main.instance.lootTable.random()
+        val rewardMessage = Main.instance.config.getString("rewards.normal-loot.message") ?: "&7&oYou pull some loot from Larry's fur! Ouch!"
         selectedRewardCommand = selectedRewardCommand.replace("%player%", attacker.name)
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), selectedRewardCommand)
         attacker.playSound(attacker.location, Sound.ENTITY_COW_HURT, 2.0F, 2.0F);
-        attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7&oYou pull some loot from Larry's fur! Ouch!"))
+        attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', rewardMessage))
     }
 
-    fun grabLoot(attacker: Player) {
-        attacker.inventory.addItem(DropItem.getRandomItem())
-        attacker.playSound(attacker.location, Sound.ENTITY_COW_HURT, 2.0F, 2.0F);
-        attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', "&7&oYou pull some loot from Larry's fur! Ouch!"))
-    }
-
-    fun grabKey(attacker: Player) {
-        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p VoteCrate 1 ${attacker.name}")
-        attacker.playSound(attacker.location, Sound.ENTITY_COW_HURT, 2.0F, 0.0F);
-        attacker.sendMessage(ChatColor.translateAlternateColorCodes('&', "&e&oYou yank a Vote Crate Key from behind Larry's ear! MOOOOOOOO!"))
-    }
-
-    fun grabWinnerAward(attacker: Player, mostHits: Int) {
+    fun grabWinnerAward(attacker: Player, mostHits: Int, playerCount: Int) {
 
         val randomNumber = (0..3).random()
 
