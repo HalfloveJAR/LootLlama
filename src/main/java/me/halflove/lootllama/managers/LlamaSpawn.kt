@@ -3,96 +3,182 @@ package me.halflove.lootllama.managers
 import me.halflove.lootllama.Main
 import me.halflove.lootllama.misc.HealthBar
 import me.halflove.lootllama.misc.Storage
-import org.bukkit.*
+import org.bukkit.ChatColor
+import org.bukkit.Location
+import org.bukkit.Material
+import org.bukkit.NamespacedKey
+import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Llama
 import org.bukkit.inventory.ItemStack
+import org.bukkit.persistence.PersistentDataType
 import org.bukkit.potion.PotionEffect
 import org.bukkit.potion.PotionEffectType
-
-/*
-*
-* @author Halflove
-*
-* https://Halflove.dev
-* https://github.com/HalfloveJAR
-*
-*/
+import org.bukkit.scheduler.BukkitTask
+import java.util.UUID
 
 object LlamaSpawn {
 
-    var llamaActive: Boolean = false
-    var customLlama: HashMap<Llama, Boolean> = HashMap()
+    enum class LlamaState {
+        INACTIVE,
+        SPAWNING,
+        ACTIVE
+    }
 
-    // Only world the Llama can spawn in (Spawn)
-    private val world: World? = Bukkit.getWorld(Storage.data.get("spawn.world").toString())
-    private val x: Double = Storage.data.get("spawn.x") as Double
-    val y: Double = if (Storage.data.get("spawn.y") is Int) Storage.data.get("spawn.y") as Int * 1.0 else Storage.data.get("spawn.y") as Double
-    private val z: Double = Storage.data.get("spawn.z") as Double
-    val loc: Location = Location(world, x, y, z)
+    private val lootLlamaKey = NamespacedKey(Main.instance, "loot_llama")
+    private var activeLlamaId: UUID? = null
+    private var countdownTask: BukkitTask? = null
 
-    // Spawn the llama at set location
-    fun spawnLlama() {
+    var state: LlamaState = LlamaState.INACTIVE
+        private set
 
-        // CHECK: If a llama is already active, remove the old entity and clear data
-        if (llamaActive || customLlama.isNotEmpty()) {
-            // Loop through existing llamas in the hashmap
-            for (oldLlama in customLlama.keys) {
-                // Remove the entity from the game world
-                oldLlama.remove()
+    private val llamaColors = listOf(
+        Llama.Color.CREAMY,
+        Llama.Color.BROWN,
+        Llama.Color.GRAY,
+        Llama.Color.WHITE
+    )
+
+    private val carpets = listOf(
+        Material.CYAN_CARPET,
+        Material.MAGENTA_CARPET,
+        Material.RED_CARPET,
+        Material.BLUE_CARPET,
+        Material.BROWN_CARPET,
+        Material.GREEN_CARPET,
+        Material.LIGHT_BLUE_CARPET,
+        Material.LIME_CARPET,
+        Material.ORANGE_CARPET,
+        Material.PINK_CARPET,
+        Material.PURPLE_CARPET,
+        Material.YELLOW_CARPET,
+        Material.WHITE_CARPET,
+        Material.GRAY_CARPET,
+        Material.BLACK_CARPET
+    )
+
+    /**
+     * Marks the llama as SPAWNING (semi-active) when a countdown starts.
+     * Returns false if a countdown is already running or a llama is already active.
+     */
+    fun beginSpawning(task: BukkitTask? = null): Boolean {
+        if (getCurrentState() != LlamaState.INACTIVE) {
+            return false
+        }
+        countdownTask = task
+        state = LlamaState.SPAWNING
+        return true
+    }
+
+    fun setCountdownTask(task: BukkitTask) {
+        countdownTask = task
+    }
+
+    /**
+     * Syncs and returns the true current state (handles reboots and dead entities).
+     */
+    fun getCurrentState(): LlamaState {
+        if (getActiveLlama() != null) {
+            state = LlamaState.ACTIVE
+            return LlamaState.ACTIVE
+        }
+        if (state == LlamaState.SPAWNING && countdownTask != null && !countdownTask!!.isCancelled) {
+            return LlamaState.SPAWNING
+        }
+        state = LlamaState.INACTIVE
+        return LlamaState.INACTIVE
+    }
+
+    fun getActiveLlama(): Llama? {
+        activeLlamaId?.let { id ->
+            val entity = Main.instance.server.getEntity(id) as? Llama
+            if (entity != null && entity.isValid && !entity.isDead && entity.isLootLlama()) {
+                state = LlamaState.ACTIVE
+                return entity
             }
-            // Clear the map to make room for the new one
-            customLlama.clear()
-            llamaActive = false
+            activeLlamaId = null
         }
 
-        val lootLlama: Llama = world?.spawnEntity(getLocation(), EntityType.LLAMA) as Llama
-        lootLlama.addPotionEffect(PotionEffect(PotionEffectType.GLOWING, 99999999, 1))
-        lootLlama.maxHealth = HealthBar.calcMaxHealth()
-        lootLlama.health = HealthBar.calcMaxHealth()
-        lootLlama.customName = ChatColor.translateAlternateColorCodes('&', Main.instance.config.getString("entity.name") ?: "&c&lL&6&la&e&lr&a&lr&b&ly")
-        lootLlama.isCustomNameVisible = true
+        val recovered = Main.instance.server.worlds
+            .asSequence()
+            .flatMap { it.entities.asSequence() }
+            .filterIsInstance<Llama>()
+            .firstOrNull { it.isValid && !it.isDead && it.isLootLlama() }
 
-        val llamaColorPool = listOf(
-            Llama.Color.CREAMY,
-            Llama.Color.BROWN,
-            Llama.Color.GRAY,
-            Llama.Color.WHITE
-        )
+        if (recovered != null) {
+            activeLlamaId = recovered.uniqueId
+            state = LlamaState.ACTIVE
+            return recovered
+        }
 
-        lootLlama.color = llamaColorPool.random()
-        lootLlama.isCarryingChest = true
-        lootLlama.isTamed = true
-
-        // Add the new llama to the map
-        customLlama[lootLlama] = true
-
-        val carpetPool = listOf(
-            ItemStack(Material.CYAN_CARPET),
-            ItemStack(Material.MAGENTA_CARPET),
-            ItemStack(Material.RED_CARPET),
-            ItemStack(Material.BLUE_CARPET),
-            ItemStack(Material.BROWN_CARPET),
-            ItemStack(Material.GREEN_CARPET),
-            ItemStack(Material.LIGHT_BLUE_CARPET),
-            ItemStack(Material.LIME_CARPET),
-            ItemStack(Material.ORANGE_CARPET),
-            ItemStack(Material.PINK_CARPET),
-            ItemStack(Material.PURPLE_CARPET),
-            ItemStack(Material.YELLOW_CARPET),
-            ItemStack(Material.WHITE_CARPET),
-            ItemStack(Material.GRAY_CARPET),
-            ItemStack(Material.BLACK_CARPET)
-            )
-
-        val randomCarpet = carpetPool.random()
-        lootLlama.inventory.decor = randomCarpet
-        llamaActive = true
+        if (state == LlamaState.ACTIVE) {
+            state = LlamaState.INACTIVE
+        }
+        return null
     }
 
-    // Get location to spawn Llama at
-    private fun getLocation(): Location {
-        return loc
+    fun reset() {
+        countdownTask?.cancel()
+        countdownTask = null
+        activeLlamaId = null
+        state = LlamaState.INACTIVE
     }
 
+    fun spawnLlama(): Llama? {
+        val existing = getActiveLlama()
+        if (existing != null) {
+            Main.instance.logger.info("Loot llama already active (${existing.uniqueId}); skipping spawn.")
+            return existing
+        }
+
+        val location = getSpawnLocation() ?: run {
+            Main.instance.logger.warning("Cannot spawn loot llama: configured spawn world is not loaded.")
+            reset()
+            return null
+        }
+
+        val world = location.world ?: run {
+            reset()
+            return null
+        }
+
+        val maxHealth = HealthBar.calcMaxHealth()
+        val rawName = Main.instance.config.getString("entity.name") ?: "&c&lL&6&la&e&lr&a&lr&b&ly"
+
+        val llama = (world.spawnEntity(location, EntityType.LLAMA) as Llama).apply {
+            markAsLootLlama()
+            addPotionEffect(PotionEffect(PotionEffectType.GLOWING, PotionEffect.INFINITE_DURATION, 1, false, false))
+            this.maxHealth = maxHealth
+            health = maxHealth
+            customName = ChatColor.translateAlternateColorCodes('&', rawName)
+            isCustomNameVisible = true
+            color = llamaColors.random()
+            isCarryingChest = true
+            isTamed = true
+            inventory.decor = ItemStack(carpets.random())
+        }
+
+        countdownTask?.cancel()
+        countdownTask = null
+        activeLlamaId = llama.uniqueId
+        state = LlamaState.ACTIVE
+        return llama
+    }
+
+    fun getSpawnLocation(): Location? {
+        val worldName = Storage.data.get("spawn.world")?.toString() ?: return null
+        val world = Main.instance.server.getWorld(worldName) ?: return null
+        val x = (Storage.data.get("spawn.x") as? Number)?.toDouble() ?: return null
+        val y = (Storage.data.get("spawn.y") as? Number)?.toDouble() ?: return null
+        val z = (Storage.data.get("spawn.z") as? Number)?.toDouble() ?: return null
+        return Location(world, x, y, z)
+    }
+
+    private fun Llama.markAsLootLlama() {
+        persistentDataContainer.set(lootLlamaKey, PersistentDataType.BYTE, 1)
+    }
+
+    fun Entity.isLootLlama(): Boolean {
+        return this is Llama && persistentDataContainer.has(lootLlamaKey, PersistentDataType.BYTE)
+    }
 }

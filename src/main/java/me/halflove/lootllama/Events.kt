@@ -2,9 +2,8 @@ package me.halflove.lootllama
 
 import me.halflove.lootllama.managers.LlamaAbilities
 import me.halflove.lootllama.managers.LlamaSpawn
-import me.halflove.lootllama.misc.DropItem
+import me.halflove.lootllama.managers.LlamaSpawn.isLootLlama
 import org.bukkit.Bukkit
-import org.bukkit.Location
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Llama
 import org.bukkit.entity.Player
@@ -15,7 +14,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
-import org.bukkit.event.vehicle.VehicleEnterEvent
 
 /*
 *
@@ -33,7 +31,7 @@ class Events: Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     fun hitLlama(event: EntityDamageByEntityEvent) {
         if (event.entityType == EntityType.LLAMA && event.damager is Player) {
-            if(LlamaSpawn.customLlama.containsKey(event.entity as Llama) && event.cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+            if(LlamaSpawn.getActiveLlama() == event.entity && event.cause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
 
                 val player = event.damager as Player
                 val abilityChance: Int = Main.instance.config.getInt("events.ability-chance", 8)
@@ -68,7 +66,7 @@ class Events: Listener {
     @EventHandler
     fun damageLlama(event: EntityDamageEvent) {
         if (event.entityType == EntityType.LLAMA) {
-            if(LlamaSpawn.customLlama.containsKey(event.entity as Llama) && event.cause != EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+            if(LlamaSpawn.getActiveLlama() == event.entity && event.cause != EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
                 event.isCancelled = true
             }
         }
@@ -83,33 +81,32 @@ class Events: Listener {
 
     @EventHandler
     fun deathLlama(event: EntityDeathEvent) {
-        if(event.entityType == EntityType.LLAMA && LlamaSpawn.customLlama.containsKey(event.entity as Llama)) {
-            val result = playerHitCount.toList().sortedBy { (_, value) -> value}
-            val playerWithMostHits = result[result.size-1].first
-            val mostHits = result[result.size-1].second
+        val llama = event.entity as? Llama ?: return
+        if (!llama.isLootLlama()) return
 
-            event.drops.clear()
-            LlamaSpawn.llamaActive = false
+        val result = playerHitCount.toList().sortedBy { (_, value) -> value}
+        val playerWithMostHits = result[result.size-1].first
+        val mostHits = result[result.size-1].second
 
-            var playerCount = 0
-            for(player: Player in Bukkit.getOnlinePlayers()) {
-                playerCount += 1
-                if (playerHitCount.containsKey(player) && player != playerWithMostHits) {
-                    LlamaAbilities.grabFinisherAward(player, playerHitCount[player]!!, mostHits)
-                }
+        event.drops.clear()
+
+        var playerCount = 0
+        for(player: Player in Bukkit.getOnlinePlayers()) {
+            playerCount += 1
+            if (playerHitCount.containsKey(player) && player != playerWithMostHits) {
+                LlamaAbilities.grabFinisherAward(player, playerHitCount[player]!!, mostHits)
             }
-
-            LlamaAbilities.grabWinnerAward(playerWithMostHits, mostHits, playerCount)
-
-            playerHitCount.clear()
         }
+
+        LlamaAbilities.grabWinnerAward(playerWithMostHits, mostHits, playerCount)
+        playerHitCount.clear()
     }
 
     @EventHandler
     fun hurtLlama(event: EntityDamageEvent) {
-        if(event.entityType == EntityType.LLAMA && LlamaSpawn.customLlama.containsKey(event.entity as Llama)) {
-            if (event.entity.location.y < LlamaSpawn.y - 38) {
-                event.entity.teleport(LlamaSpawn.loc)
+        if(event.entityType == EntityType.LLAMA && LlamaSpawn.getActiveLlama() == event.entity) {
+            if (event.entity.location.y < LlamaSpawn.getSpawnLocation()!!.y - 38) {
+                event.entity.teleport(LlamaSpawn.getSpawnLocation()!!)
             }
             if(event.cause == EntityDamageEvent.DamageCause.FIRE) {
                 event.isCancelled = true

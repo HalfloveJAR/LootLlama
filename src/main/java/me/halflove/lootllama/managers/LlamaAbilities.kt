@@ -40,7 +40,7 @@ object LlamaAbilities {
                 llama.setAdult()
                 for(player: Player in Bukkit.getOnlinePlayers()) {
                     if(player.location.world == llama.location.world) {
-                        if(player.location.distance(llama.location) < 10 && LlamaSpawn.llamaActive) {
+                        if(player.location.distance(llama.location) < 10) {
                             player.playSound(player.location, Sound.ENTITY_WANDERING_TRADER_DRINK_POTION, 2.0F, 1.0F);
                         }
                     }
@@ -51,7 +51,7 @@ object LlamaAbilities {
 
     fun warp(llama: Llama, attacker: Player) {
         if (llama.isAdult) {
-            llama.teleport(LlamaSpawn.loc)
+            llama.teleport(LlamaSpawn.getSpawnLocation()!!)
         }
         for(player: Player in Bukkit.getOnlinePlayers()) {
             if(player.location.world == llama.location.world) {
@@ -103,7 +103,12 @@ object LlamaAbilities {
         val randomNumber = (0..3).random()
 
         if (randomNumber == 0) {
-            //grabLegendaryKey(attacker, mostHits)
+            // TODO: Add legendary loot chance stuff here
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p RareCrate 1 ${attacker.name}")
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "essentials:broadcast &b${attacker.name}&f hit Larry the most times and earned a &l&6Rare Crate Key&r&f (${mostHits} total hits)!")
+            for(player: Player in Bukkit.getOnlinePlayers()) {
+                player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 2.0F, 0.0F)
+            }
         } else {
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p RareCrate 1 ${attacker.name}")
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "essentials:broadcast &b${attacker.name}&f hit Larry the most times and earned a &l&6Rare Crate Key&r&f (${mostHits} total hits)!")
