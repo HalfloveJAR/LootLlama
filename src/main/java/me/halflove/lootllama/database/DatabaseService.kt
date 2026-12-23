@@ -1,0 +1,56 @@
+package me.halflove.lootllama.database
+
+import com.j256.ormlite.dao.Dao
+import com.j256.ormlite.dao.DaoManager
+import com.j256.ormlite.jdbc.DataSourceConnectionSource
+import com.j256.ormlite.table.DatabaseTableConfig
+import com.j256.ormlite.table.TableUtils
+import me.halflove.lootllama.Main
+import java.sql.SQLException
+
+class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) {
+
+    val plugin = main;
+    val localConnectionSource = connectionSource;
+    private lateinit var serverDataDao: Dao<ServerData, String>;
+
+    init {
+        try {
+            val config = DatabaseTableConfig<ServerData>()
+            config.dataClass = ServerData::class.java
+            config.tableName = plugin.config.getString("sql.server-data-table-name") ?: "loot_llama_server_data"
+            TableUtils.createTableIfNotExists(connectionSource, config)
+            serverDataDao = DaoManager.createDao(connectionSource, config)
+        } catch (e: SQLException) {
+            e.printStackTrace()
+        }
+    }
+
+    // Close existing database connection
+    fun close() {
+        localConnectionSource.close()
+        Utils.sendDebug(plugin, "Closed existing SQL database connection ($localConnectionSource)")
+    }
+
+    fun getMoneyInPool(): Int {
+        try {
+            val serverData = serverDataDao.queryForId(ServerData.DEFAULT_ID.toString());
+            return serverData.moneyInPool
+        } catch (e: SQLException) {
+            e.printStackTrace()
+            return 0
+        }
+    }
+
+    fun setMoneyInPool(amount: Int) {
+        try {
+            val serverData = serverDataDao.queryForId(ServerData.DEFAULT_ID.toString());
+            serverData.moneyInPool = amount
+            serverDataDao.update(serverData)
+        } catch (e: SQLException) {
+            e.printStackTrace()
+        }
+    }
+
+
+}

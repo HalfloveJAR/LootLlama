@@ -20,8 +20,15 @@ repositories {
 dependencies {
     // Spigot
     compileOnly("org.spigotmc:spigot-api:26.1-R0.1-SNAPSHOT")
+
     // PAPI
     compileOnly("me.clip:placeholderapi:2.11.6")
+
+    //Database
+    implementation("com.j256.ormlite:ormlite-jdbc:6.1")
+    compileOnly("com.j256.ormlite:ormlite-core:6.1")
+    implementation("com.zaxxer:HikariCP:5.1.0")
+    runtimeOnly("org.xerial:sqlite-jdbc:3.46.1.3")
 
     implementation(kotlin("stdlib"))
 }
@@ -49,6 +56,9 @@ tasks {
 
         dependencies {
             include(dependency("org.jetbrains.kotlin:kotlin-stdlib:.*"))
+            include(dependency("com.j256.ormlite:ormlite-core:.*"))
+            include(dependency("com.j256.ormlite:ormlite-jdbc:.*"))
+            include(dependency("com.zaxxer:HikariCP:.*"))
         }
 
         exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA")

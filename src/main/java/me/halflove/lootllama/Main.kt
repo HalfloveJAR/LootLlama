@@ -1,10 +1,15 @@
 package me.halflove.lootllama
 
+import com.j256.ormlite.jdbc.DataSourceConnectionSource
+import com.zaxxer.hikari.HikariDataSource
 import me.halflove.lootllama.commands.LlamaEvent
+import me.halflove.lootllama.database.DatabaseService
+import me.halflove.lootllama.managers.CommunityPool
 import me.halflove.lootllama.misc.DropItem
 import me.halflove.lootllama.misc.Storage
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
+import java.sql.SQLException
 
 /*
 *
@@ -19,12 +24,18 @@ class Main: JavaPlugin() {
 
     val abilityTable: ArrayList<String> = arrayListOf(); // List of string keys
     val lootTable: ArrayList<String> = arrayListOf(); // List of command strings
+    lateinit var communityPool: CommunityPool
+    lateinit var databaseService: DatabaseService
 
     override fun onEnable(){
         saveDefaultConfig()
         getCommand("lootllama")?.setExecutor(LlamaEvent())
         Bukkit.getPluginManager().registerEvents(Events(), this)
         Storage.createDataFile(this)
+
+        setupDatabase()
+        communityPool = CommunityPool(this);
+
         DropItem.generateLootTable()
         generateAbilityTable()
         generateLootTable()
@@ -66,6 +77,27 @@ class Main: JavaPlugin() {
                 weight -= 1
                 lootTable.add(command)
             }
+        }
+    }
+
+    private fun setupDatabase() {
+        try {
+            if (!dataFolder.exists())
+                dataFolder.mkdirs()
+
+            val connectionSource: DataSourceConnectionSource
+            val jdbcUrl = "jdbc:sqlite:" + dataFolder.absolutePath + "/dailyrewards.db"
+            val hikariDataSource = HikariDataSource()
+
+            hikariDataSource.jdbcUrl = jdbcUrl
+            connectionSource = DataSourceConnectionSource(hikariDataSource, jdbcUrl)
+            databaseService = DatabaseService(connectionSource, this)
+        } catch (ex: SQLException) {
+            ex.printStackTrace()
+            logger.severe("Critical Failure! Failed to connect to the database! " + ex.message)
+            logger.severe(ex.stackTrace.contentToString())
+            logger.severe("Loot Llama cannot run without a database; Shutting down...")
+            Bukkit.getPluginManager().disablePlugin(this)
         }
     }
 

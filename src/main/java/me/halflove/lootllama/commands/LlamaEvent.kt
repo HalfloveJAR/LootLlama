@@ -143,15 +143,30 @@ class LlamaEvent : CommandExecutor {
                     LlamaState.INACTIVE -> sender.sendMessage("The Llama is currently INACTIVE")
                 }
             }
+            "add" -> {
+                if (args.size < 2) {
+                    commandHelp(sender)
+                    return true
+                }
+                val amount = args[1].toIntOrNull() ?: run {
+                    sender.sendMessage("&6Invalid arguments; Usage: /Llama add (number)")
+                    return true
+                }
+                Main.instance.communityPool.contributeToPool(amount, sender)
+            }
             else -> {
-                sender.sendMessage("Unknown command, valid commands are:")
-                sender.sendMessage("/Llama - Spawn a Loot Llama")
-                sender.sendMessage("/Llama SetSpawn - Set the Llama spawnpoint")
-                sender.sendMessage("/Llama Reload - Reload the configs")
-                sender.sendMessage("/Llama CheckActive - Check if a Llama is active")
+                commandHelp(sender)
             }
         }
 
         return true
+    }
+
+    private fun commandHelp(sender: CommandSender) {
+        sender.sendMessage("Unknown command, valid commands are:")
+        sender.sendMessage("/Llama - Spawn a Loot Llama")
+        sender.sendMessage("/Llama SetSpawn - Set the Llama spawnpoint")
+        sender.sendMessage("/Llama Reload - Reload the configs")
+        sender.sendMessage("/Llama CheckActive - Check if a Llama is active")
     }
 }

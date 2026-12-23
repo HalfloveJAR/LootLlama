@@ -1,4 +1,8 @@
+debug-log: true
 countdown-time: 25
+
+# How much money needs to be contributed to the pool to trigger a Larry spawn
+community-pool-goal: 400000
 
 entity:
   name: "&c&lL&6&la&e&lr&a&lr&b&ly"
