@@ -86,7 +86,7 @@ class Main: JavaPlugin() {
                 dataFolder.mkdirs()
 
             val connectionSource: DataSourceConnectionSource
-            val jdbcUrl = "jdbc:sqlite:" + dataFolder.absolutePath + "/dailyrewards.db"
+            val jdbcUrl = "jdbc:sqlite:" + dataFolder.absolutePath + "/lootllama.db"
             val hikariDataSource = HikariDataSource()
 
             hikariDataSource.jdbcUrl = jdbcUrl

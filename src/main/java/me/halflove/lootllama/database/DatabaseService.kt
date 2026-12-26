@@ -12,7 +12,7 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
 
     val plugin = main;
     val localConnectionSource = connectionSource;
-    private lateinit var serverDataDao: Dao<ServerData, String>;
+    private lateinit var serverDataDao: Dao<ServerData, Int>;
 
     init {
         try {
@@ -21,6 +21,8 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
             config.tableName = plugin.config.getString("sql.server-data-table-name") ?: "loot_llama_server_data"
             TableUtils.createTableIfNotExists(connectionSource, config)
             serverDataDao = DaoManager.createDao(connectionSource, config)
+
+            getOrCreateServerData()
         } catch (e: SQLException) {
             e.printStackTrace()
         }
@@ -32,9 +34,27 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
         Utils.sendDebug(plugin, "Closed existing SQL database connection ($localConnectionSource)")
     }
 
+    fun getOrCreateServerData(): ServerData? {
+        return try {
+            val existing = serverDataDao.queryForId(ServerData.DEFAULT_ID)
+            if (existing != null) {
+                existing
+            } else {
+                val defaults = ServerData().apply {
+                    moneyInPool = 0
+                    totalLlamaCompletions = 0
+                }
+                serverDataDao.createIfNotExists(defaults)
+            }
+        } catch (e: SQLException) {
+            e.printStackTrace()
+            null
+        }
+    }
+
     fun getMoneyInPool(): Int {
         try {
-            val serverData = serverDataDao.queryForId(ServerData.DEFAULT_ID.toString());
+            val serverData = getOrCreateServerData() ?: return 0
             return serverData.moneyInPool
         } catch (e: SQLException) {
             e.printStackTrace()
@@ -44,7 +64,7 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
 
     fun setMoneyInPool(amount: Int) {
         try {
-            val serverData = serverDataDao.queryForId(ServerData.DEFAULT_ID.toString());
+            val serverData = getOrCreateServerData() ?: return
             serverData.moneyInPool = amount
             serverDataDao.update(serverData)
         } catch (e: SQLException) {

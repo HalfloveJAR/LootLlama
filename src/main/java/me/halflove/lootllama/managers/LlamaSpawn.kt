@@ -3,10 +3,13 @@ package me.halflove.lootllama.managers
 import me.halflove.lootllama.Main
 import me.halflove.lootllama.misc.HealthBar
 import me.halflove.lootllama.misc.Storage
+import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
+import org.bukkit.Sound
+import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
 import org.bukkit.entity.Llama
@@ -56,6 +59,26 @@ object LlamaSpawn {
         Material.GRAY_CARPET,
         Material.BLACK_CARPET
     )
+
+    fun triggerLlamaSpawnOrUpgrade(sender: CommandSender) {
+        if (Storage.data.get("spawn.x") == null) {
+            sender.sendMessage("Spawn location not defined, try /llama setspawn")
+            return
+        }
+
+        when (getCurrentState()) {
+            LlamaState.SPAWNING -> {
+                sender.sendMessage("${ChatColor.YELLOW}A Loot Llama is already spawning (countdown in progress)!")
+            }
+            LlamaState.ACTIVE -> {
+                sender.sendMessage("${ChatColor.YELLOW}A Loot Llama is already active in the arena!")
+            }
+            LlamaState.INACTIVE -> {
+                val countdownTime = Main.instance.config.getInt("countdown-time", 25)
+                startCountdown(sender, countdownTime)
+            }
+        }
+    }
 
     /**
      * Marks the llama as SPAWNING (semi-active) when a countdown starts.
@@ -180,5 +203,83 @@ object LlamaSpawn {
 
     fun Entity.isLootLlama(): Boolean {
         return this is Llama && persistentDataContainer.has(lootLlamaKey, PersistentDataType.BYTE)
+    }
+
+    private fun startCountdown(sender: CommandSender, seconds: Int) {
+        val plugin = LlamaAbilities.plugin ?: Main.instance
+
+        // Lock state immediately before scheduling so rapid commands cannot double-trigger
+        if (!beginSpawning()) {
+            when (getCurrentState()) {
+                LlamaState.SPAWNING -> sender.sendMessage("${ChatColor.RED}A Loot Llama countdown is already in progress!")
+                LlamaState.ACTIVE -> sender.sendMessage("${ChatColor.RED}A Loot Llama is already active!")
+                else -> Unit
+            }
+            return
+        }
+
+        var timeLeft = seconds
+        for (player in Bukkit.getOnlinePlayers()) {
+            player.playSound(player.location, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 0.0f)
+        }
+        Bukkit.dispatchCommand(
+            Bukkit.getConsoleSender(),
+            "essentials:broadcast &fLarry the Loot Llama will spawn at &5/Warp Arena&f in &d$timeLeft seconds&r&f. &nMake some space in your inventory!&r"
+        )
+        timeLeft--
+
+        var task: BukkitTask? = null
+        task = Bukkit.getScheduler().runTaskTimer(plugin, Runnable {
+            if (timeLeft > 0) {
+                if (timeLeft <= 5 || timeLeft == 10) {
+                    val pitch = if (timeLeft <= 5) 1.0f else 0.0f
+                    for (player in Bukkit.getOnlinePlayers()) {
+                        player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, pitch)
+                    }
+                    Bukkit.dispatchCommand(
+                        Bukkit.getConsoleSender(),
+                        "essentials:broadcast &fA Loot Llama will spawn at &5/Warp Arena&f in &d$timeLeft seconds"
+                    )
+                }
+                timeLeft--
+            } else {
+                task?.cancel()
+                countdownComplete(sender)
+            }
+        }, 20L, 20L)
+
+        setCountdownTask(task)
+    }
+
+    private fun countdownComplete(sender: CommandSender) {
+        if (Storage.data.get("spawn.x") == null) {
+            sender.sendMessage("Spawn location not defined, try /llama setspawn")
+            reset()
+            return
+        }
+
+        val spawned = spawnLlama()
+        if (spawned == null) {
+            sender.sendMessage("${ChatColor.RED}Failed to spawn Loot Llama. Check spawn world configuration.")
+            return
+        }
+
+        Bukkit.broadcastMessage("")
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&c♫"))
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "  &b♫  &e♫  &fA &dLoot Llama &fhas spawned at &6/Warp Arena"))
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "&a♫   &c♫          &fCome fight him for valuable loot!"))
+        Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', "  &e♫ "))
+        Bukkit.broadcastMessage("")
+
+        val plugin = LlamaAbilities.plugin ?: Main.instance
+        for (player in Bukkit.getOnlinePlayers()) {
+            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 0.0f)
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 1.0f)
+            }, 2L)
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 2.0f)
+            }, 4L)
+        }
     }
 }

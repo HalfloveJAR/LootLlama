@@ -1,6 +1,8 @@
 package me.halflove.lootllama.managers
 
 import me.halflove.lootllama.Main
+import me.halflove.lootllama.commands.LlamaEvent
+import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 
 class CommunityPool(main: Main) {
@@ -18,7 +20,7 @@ class CommunityPool(main: Main) {
         val configuredPoolLimit = plugin.config.getInt("community-pool-goal")
         if (currentPoolAmount >= configuredPoolLimit) {
             plugin.databaseService.setMoneyInPool(currentPoolAmount - configuredPoolLimit)
-            // TODO: Trigger new larry powerup
+            LlamaSpawn.triggerLlamaSpawnOrUpgrade(Bukkit.getConsoleSender())
         }
     }
 
