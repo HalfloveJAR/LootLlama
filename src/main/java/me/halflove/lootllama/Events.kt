@@ -14,6 +14,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent
 import org.bukkit.event.entity.EntityDamageEvent
 import org.bukkit.event.entity.EntityDeathEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
+import org.bukkit.persistence.PersistentDataType
 
 /*
 *
@@ -84,21 +85,20 @@ class Events: Listener {
         val llama = event.entity as? Llama ?: return
         if (!llama.isLootLlama()) return
 
+        val llamaLevel = llama.persistentDataContainer.get(LlamaSpawn.lootLlamaKey, PersistentDataType.INTEGER) ?: 1
         val result = playerHitCount.toList().sortedBy { (_, value) -> value}
         val playerWithMostHits = result[result.size-1].first
         val mostHits = result[result.size-1].second
 
         event.drops.clear()
 
-        var playerCount = 0
         for(player: Player in Bukkit.getOnlinePlayers()) {
-            playerCount += 1
             if (playerHitCount.containsKey(player) && player != playerWithMostHits) {
-                LlamaAbilities.grabFinisherAward(player, playerHitCount[player]!!, mostHits)
+                LlamaAbilities.grabFinisherAward(player, playerHitCount[player]!!, llamaLevel)
             }
         }
 
-        LlamaAbilities.grabWinnerAward(playerWithMostHits, mostHits, playerCount)
+        LlamaAbilities.grabWinnerAward(playerWithMostHits, mostHits, Bukkit.getOnlinePlayers().size, llamaLevel)
         playerHitCount.clear()
     }
 

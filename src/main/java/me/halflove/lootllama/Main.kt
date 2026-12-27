@@ -24,6 +24,8 @@ class Main: JavaPlugin() {
 
     val abilityTable: ArrayList<String> = arrayListOf(); // List of string keys
     val lootTable: ArrayList<String> = arrayListOf(); // List of command strings
+    val winnerLootTable: ArrayList<String> = arrayListOf();
+    val winnerLootTableRare: ArrayList<String> = arrayListOf();
     lateinit var communityPool: CommunityPool
     lateinit var databaseService: DatabaseService
 
@@ -39,6 +41,7 @@ class Main: JavaPlugin() {
         DropItem.generateLootTable()
         generateAbilityTable()
         generateLootTable()
+        generateWinnerLootTable()
     }
 
     companion object {
@@ -76,6 +79,27 @@ class Main: JavaPlugin() {
             while(weight > 0) {
                 weight -= 1
                 lootTable.add(command)
+            }
+        }
+    }
+
+    private fun generateWinnerLootTable() {
+        val configuredCommonLootCommands = config.getStringList("rewards.winner.common-loot")
+        for (reward in configuredCommonLootCommands) {
+            var command = reward.split(";")[0]
+            var weight: Int = reward.split(";")[1].toInt()
+            while(weight > 0) {
+                weight -= 1
+                winnerLootTable.add(command)
+            }
+        }
+        val configuredRareLootCommands = config.getStringList("rewards.winner.rare-loot")
+        for (reward in configuredRareLootCommands) {
+            var command = reward.split(";")[0]
+            var weight: Int = reward.split(";")[1].toInt()
+            while(weight > 0) {
+                weight -= 1
+                winnerLootTableRare.add(command)
             }
         }
     }

@@ -5,10 +5,12 @@ import me.halflove.lootllama.misc.HealthBar
 import me.halflove.lootllama.misc.Storage
 import org.bukkit.Bukkit
 import org.bukkit.ChatColor
+import org.bukkit.ChatColor.translateAlternateColorCodes
 import org.bukkit.Location
 import org.bukkit.Material
 import org.bukkit.NamespacedKey
 import org.bukkit.Sound
+import org.bukkit.attribute.Attribute
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Entity
 import org.bukkit.entity.EntityType
@@ -28,12 +30,14 @@ object LlamaSpawn {
         ACTIVE
     }
 
-    private val lootLlamaKey = NamespacedKey(Main.instance, "loot_llama")
+    val lootLlamaKey = NamespacedKey(Main.instance, "loot_llama")
     private var activeLlamaId: UUID? = null
     private var countdownTask: BukkitTask? = null
 
     var state: LlamaState = LlamaState.INACTIVE
         private set
+
+    var spawningLlamaLevel = 1
 
     private val llamaColors = listOf(
         Llama.Color.CREAMY,
@@ -69,14 +73,39 @@ object LlamaSpawn {
         when (getCurrentState()) {
             LlamaState.SPAWNING -> {
                 sender.sendMessage("${ChatColor.YELLOW}A Loot Llama is already spawning (countdown in progress)!")
+                upgradeActiveLlama()
             }
             LlamaState.ACTIVE -> {
                 sender.sendMessage("${ChatColor.YELLOW}A Loot Llama is already active in the arena!")
+                upgradeActiveLlama()
             }
             LlamaState.INACTIVE -> {
                 val countdownTime = Main.instance.config.getInt("countdown-time", 25)
                 startCountdown(sender, countdownTime)
             }
+        }
+    }
+
+    private fun upgradeActiveLlama() {
+        if (getCurrentState() == LlamaState.SPAWNING) {
+            val healthUpgradeIncrements = Main.instance.config.getInt("entity.health-per-powerup", 40)
+            HealthBar.bonusHealthFromPowerup += healthUpgradeIncrements
+            spawningLlamaLevel += 1
+            Bukkit.broadcastMessage(translateAlternateColorCodes('&', "&6&lA Loot Llama powerup was activated! &r&eLarry will spawn with &f$healthUpgradeIncrements extra health &eand give &fmore completion rewards!"))
+        } else {
+            val activeLlama = getActiveLlama() ?: throw IllegalStateException("Could not find an active Llama not found")
+            val healthUpgradeIncrements = Main.instance.config.getInt("entity.health-per-powerup", 40)
+            val currentLlamaLevel = activeLlama.persistentDataContainer.get(lootLlamaKey, PersistentDataType.INTEGER) ?: 1
+            val nextLlamaLevel = currentLlamaLevel + 1
+
+            activeLlama.markAsLootLlama(nextLlamaLevel)
+
+            val newHealth = HealthBar.calcMaxHealth() + (healthUpgradeIncrements * nextLlamaLevel)
+            Utils.sendDebug(Main.instance, "Upgrading Llama to level $nextLlamaLevel")
+            activeLlama.getAttribute(Attribute.MAX_HEALTH)?.baseValue = newHealth
+            activeLlama.health = newHealth
+            activeLlama.getAttribute(Attribute.SCALE)?.baseValue = ((spawningLlamaLevel - 1).toDouble() * 0.25) + 1
+            Bukkit.broadcastMessage(translateAlternateColorCodes('&', "&6&lA Loot Llama powerup was activated! &r&eLarry now has &f$newHealth &ehealth &eand will give &fmore completion rewards!"))
         }
     }
 
@@ -173,6 +202,8 @@ object LlamaSpawn {
             addPotionEffect(PotionEffect(PotionEffectType.GLOWING, PotionEffect.INFINITE_DURATION, 1, false, false))
             this.maxHealth = maxHealth
             health = maxHealth
+            Utils.sendDebug(Main.instance, "New Llama spawning with level $spawningLlamaLevel")
+            getAttribute(Attribute.SCALE)?.baseValue = ((spawningLlamaLevel - 1).toDouble() * 0.25) + 1
             customName = ChatColor.translateAlternateColorCodes('&', rawName)
             isCustomNameVisible = true
             color = llamaColors.random()
@@ -197,12 +228,15 @@ object LlamaSpawn {
         return Location(world, x, y, z)
     }
 
-    private fun Llama.markAsLootLlama() {
-        persistentDataContainer.set(lootLlamaKey, PersistentDataType.BYTE, 1)
+    private fun Llama.markAsLootLlama(llamaLevel: Int = 1) {
+        var finalLlamaLevel = maxOf(llamaLevel, spawningLlamaLevel)
+        persistentDataContainer.set(lootLlamaKey, PersistentDataType.INTEGER, finalLlamaLevel)
+        spawningLlamaLevel = finalLlamaLevel
+        Utils.sendDebug(Main.instance, "Marked the Loot Llama entity as level $finalLlamaLevel")
     }
 
     fun Entity.isLootLlama(): Boolean {
-        return this is Llama && persistentDataContainer.has(lootLlamaKey, PersistentDataType.BYTE)
+        return this is Llama && persistentDataContainer.has(lootLlamaKey, PersistentDataType.INTEGER)
     }
 
     private fun startCountdown(sender: CommandSender, seconds: Int) {

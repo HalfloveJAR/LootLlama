@@ -22,6 +22,7 @@ class LlamaEvent : CommandExecutor {
 
         if (args.isEmpty()) {
             LlamaSpawn.triggerLlamaSpawnOrUpgrade(sender)
+            return true
         }
 
         when (args[0].lowercase()) {
