@@ -2,11 +2,13 @@ package me.halflove.lootllama
 
 import com.j256.ormlite.jdbc.DataSourceConnectionSource
 import com.zaxxer.hikari.HikariDataSource
-import me.halflove.lootllama.commands.LlamaEvent
+import me.halflove.lootllama.commands.AdminCommand
+import me.halflove.lootllama.commands.LlamaCommand
 import me.halflove.lootllama.database.DatabaseService
 import me.halflove.lootllama.managers.CommunityPool
 import me.halflove.lootllama.misc.DropItem
 import me.halflove.lootllama.misc.Storage
+import net.milkbowl.vault.economy.Economy
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 import java.sql.SQLException
@@ -28,13 +30,19 @@ class Main: JavaPlugin() {
     val winnerLootTableRare: ArrayList<String> = arrayListOf();
     lateinit var communityPool: CommunityPool
     lateinit var databaseService: DatabaseService
+    lateinit var events: Events
+    var econ: Economy? = null
 
     override fun onEnable(){
+        events = Events()
+        getCommand("adminllama")?.setExecutor(AdminCommand())
+        getCommand("lootllama")?.setExecutor(LlamaCommand())
+        Bukkit.getPluginManager().registerEvents(events, this)
+
         saveDefaultConfig()
-        getCommand("lootllama")?.setExecutor(LlamaEvent())
-        Bukkit.getPluginManager().registerEvents(Events(), this)
         Storage.createDataFile(this)
 
+        setupEconomy()
         setupDatabase()
         communityPool = CommunityPool(this);
 
@@ -53,11 +61,18 @@ class Main: JavaPlugin() {
     }
 
     fun reloadPlugin() {
+        abilityTable.clear()
+        lootTable.clear()
+        winnerLootTable.clear()
+        winnerLootTableRare.clear()
+
+        instance = this
         reloadConfig()
         Storage.reloadDataFile()
         generateAbilityTable()
         generateLootTable()
         DropItem.generateLootTable()
+        generateWinnerLootTable()
     }
 
     private fun generateAbilityTable() {
@@ -123,6 +138,17 @@ class Main: JavaPlugin() {
             logger.severe("Loot Llama cannot run without a database; Shutting down...")
             Bukkit.getPluginManager().disablePlugin(this)
         }
+    }
+
+    private fun setupEconomy(): Boolean {
+        if (server.pluginManager.getPlugin("Vault") == null) {
+            return false
+        }
+        val rsp = server.servicesManager.getRegistration(
+            Economy::class.java
+        ) ?: return false
+        econ = rsp.provider
+        return true
     }
 
 }

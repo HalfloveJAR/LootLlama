@@ -41,7 +41,7 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
                 existing
             } else {
                 val defaults = ServerData().apply {
-                    moneyInPool = 0
+                    moneyInPool = 0.0
                     totalLlamaCompletions = 0
                 }
                 serverDataDao.createIfNotExists(defaults)
@@ -52,17 +52,17 @@ class DatabaseService(connectionSource: DataSourceConnectionSource, main: Main) 
         }
     }
 
-    fun getMoneyInPool(): Int {
+    fun getMoneyInPool(): Double {
         try {
-            val serverData = getOrCreateServerData() ?: return 0
+            val serverData = getOrCreateServerData() ?: return 0.0
             return serverData.moneyInPool
         } catch (e: SQLException) {
             e.printStackTrace()
-            return 0
+            return 0.0
         }
     }
 
-    fun setMoneyInPool(amount: Int) {
+    fun setMoneyInPool(amount: Double) {
         try {
             val serverData = getOrCreateServerData() ?: return
             serverData.moneyInPool = amount

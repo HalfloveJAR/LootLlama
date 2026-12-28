@@ -27,7 +27,7 @@ import org.bukkit.persistence.PersistentDataType
 
 class Events: Listener {
 
-    private var playerHitCount = hashMapOf<Player, Int>()
+    var playerHitCount = hashMapOf<Player, Int>()
 
     @EventHandler(priority = EventPriority.HIGHEST)
     fun hitLlama(event: EntityDamageByEntityEvent) {

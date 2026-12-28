@@ -1,7 +1,6 @@
 package me.halflove.lootllama.managers
 
 import me.halflove.lootllama.Main
-import me.halflove.lootllama.commands.LlamaEvent
 import org.bukkit.Bukkit
 import org.bukkit.command.CommandSender
 
@@ -9,7 +8,7 @@ class CommunityPool(main: Main) {
 
     val plugin = main
 
-    fun contributeToPool(amount: Int, sender: CommandSender) {
+    fun contributeToPool(amount: Double, sender: CommandSender) {
         val currentPoolAmount = plugin.databaseService.getMoneyInPool()
         plugin.databaseService.setMoneyInPool(currentPoolAmount + amount)
         checkIfPoolGoalReached()

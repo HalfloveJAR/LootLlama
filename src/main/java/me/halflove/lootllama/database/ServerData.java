@@ -9,18 +9,18 @@ public class ServerData {
     @DatabaseField(id = true)
     private int id = DEFAULT_ID;
     @DatabaseField(canBeNull = false, defaultValue = "0")
-    private int moneyInPool;
+    private double moneyInPool;
     @DatabaseField(canBeNull = false, defaultValue = "0")
     private int totalLlamaCompletions;
 
     public ServerData() {
     }
 
-    public int getMoneyInPool() {
+    public double getMoneyInPool() {
         return moneyInPool;
     }
 
-    public void setMoneyInPool(int moneyInPool) {
+    public void setMoneyInPool(double moneyInPool) {
         this.moneyInPool = moneyInPool;
     }
 

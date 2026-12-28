@@ -35,7 +35,6 @@ object LlamaSpawn {
     private var countdownTask: BukkitTask? = null
 
     var state: LlamaState = LlamaState.INACTIVE
-        private set
 
     var spawningLlamaLevel = 1
 

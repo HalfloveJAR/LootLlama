@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "net.halflove"
-version = "1.7"
+version = "2.0"
 
 repositories {
     mavenCentral()
@@ -15,6 +15,9 @@ repositories {
 
     // PlaceholderAPI
     maven("https://repo.extendedclip.com/content/repositories/placeholderapi/")
+
+    // Vault
+    maven("https://jitpack.io")
 }
 
 dependencies {
@@ -23,6 +26,9 @@ dependencies {
 
     // PAPI
     compileOnly("me.clip:placeholderapi:2.11.6")
+
+    // Vault
+    compileOnly("com.github.MilkBowl:VaultAPI:1.7")
 
     //Database
     implementation("com.j256.ormlite:ormlite-jdbc:6.1")

@@ -6,6 +6,9 @@ authors: [ Halflove]
 description: Loot Llama Party for Vote Parties
 
 commands:
+  adminllama:
+    aliases: [al]
+    usage: /AdminLlama <arguments>
   lootllama:
     aliases: [llama]
     usage: /Llama <arguments>
