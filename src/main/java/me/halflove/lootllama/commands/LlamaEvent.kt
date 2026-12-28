@@ -1,19 +1,14 @@
 package me.halflove.lootllama.commands
 
 import me.halflove.lootllama.Main
-import me.halflove.lootllama.managers.LlamaAbilities
 import me.halflove.lootllama.managers.LlamaSpawn
 import me.halflove.lootllama.managers.LlamaSpawn.LlamaState
 import me.halflove.lootllama.misc.Storage
-import org.bukkit.Bukkit
-import org.bukkit.ChatColor
 import org.bukkit.ChatColor.translateAlternateColorCodes
-import org.bukkit.Sound
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
 import org.bukkit.entity.Player
-import org.bukkit.scheduler.BukkitTask
 
 class LlamaEvent : CommandExecutor {
 
@@ -21,11 +16,15 @@ class LlamaEvent : CommandExecutor {
         if (!sender.hasPermission("mcf.admin")) return true
 
         if (args.isEmpty()) {
-            LlamaSpawn.triggerLlamaSpawnOrUpgrade(sender)
+            commandHelp(sender)
             return true
         }
 
         when (args[0].lowercase()) {
+            "spawn" -> {
+                LlamaSpawn.triggerLlamaSpawnOrUpgrade(sender)
+                return true
+            }
             "setspawn" -> {
                 val player = sender as? Player ?: run {
                     sender.sendMessage("Only players can set the spawn location.")
@@ -72,6 +71,9 @@ class LlamaEvent : CommandExecutor {
                 sender.sendMessage(translateAlternateColorCodes('&', "&eAmount in Pool: &f$amountInPool&7/$poolLimit ($percentageProgress%)"))
                 return true
             }
+            "cancel" -> {
+
+            }
             else -> {
                 commandHelp(sender)
             }
@@ -81,10 +83,13 @@ class LlamaEvent : CommandExecutor {
     }
 
     private fun commandHelp(sender: CommandSender) {
-        sender.sendMessage("Unknown command, valid commands are:")
-        sender.sendMessage("/Llama - Spawn a Loot Llama")
+        sender.sendMessage("Invalid usage, valid Llama commands are:")
+        sender.sendMessage("/Llama Spawn - Spawn a Loot Llama")
         sender.sendMessage("/Llama SetSpawn - Set the Llama spawnpoint")
         sender.sendMessage("/Llama Reload - Reload the configs")
         sender.sendMessage("/Llama CheckActive - Check if a Llama is active")
+        sender.sendMessage("/Llama Add (amount) - Add money to the Llama pool")
+        sender.sendMessage("/Llama CheckPool - See how much money is in the pool")
+        sender.sendMessage("/Llama Cancel - Remove and cancel the current Loot Llama")
     }
 }

@@ -55,20 +55,14 @@ rewards:
       - crazycrates give p Spectral 1 %player%;1
       - crazycrates give p ParticleCrate 1 %player%;1
   runner-up:
-    min: 34
-    max: 10
-    message: ""
-    loot:
-      - test
+    floor: 35
+    message: "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l%hits% &r&ftimes and earned a ton of &lVote Crate key&r&f!"
+    loot: crazycrates give p VoteCrate 7 %player%
   participation:
-    min: 34
-    max: 10
-    message: ""
-    loot:
-      - test
+    ceil: 34
+    floor: 15
+    message: "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l%hits% &r&ftimes and earned a bunch of &lVote Crate key&r&f!"
+    loot: crazycrates give p VoteCrate 5 %player%
   low-effort:
-    min: 34
-    max: 10
-    message: ""
-    loot:
-      - test
+    message: "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l%hits% &r&ftimes and earned a handful of &lVote Crate key&r&f!"
+    loot: crazycrates give p VoteCrate 3 %player%

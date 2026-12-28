@@ -307,13 +307,16 @@ object LlamaSpawn {
 
         val plugin = LlamaAbilities.plugin ?: Main.instance
         for (player in Bukkit.getOnlinePlayers()) {
-            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 0.0f)
+            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 2.0f, 1f)
             Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 1.0f)
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 2.0f, 1f)
             }, 2L)
             Bukkit.getScheduler().runTaskLater(plugin, Runnable {
-                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 2.0f)
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 2.0f, 1f)
             }, 4L)
+            Bukkit.getScheduler().runTaskLater(plugin, Runnable {
+                player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_CHIME, 2.0f, 2f)
+            }, 6L)
         }
     }
 }

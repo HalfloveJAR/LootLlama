@@ -129,36 +129,53 @@ object LlamaAbilities {
 
     fun grabFinisherAward(player: Player, hits: Int, llamaLevel: Int = 1) {
 
+        val runnerUpFloor = Main.instance.config.getInt("rewards.runner-up.floor", 35)
+        val participationFloor = Main.instance.config.getInt("rewards.participation.floor", 15)
+        val participationCeil = Main.instance.config.getInt("rewards.participation.ceil", 34)
+
         when (hits) {
-            in 35..Int.MAX_VALUE -> {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p VoteCrate 7 ${player.name}")
-                player.sendMessage(
-                    ChatColor.translateAlternateColorCodes(
-                        '&',
-                        "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l$hits &r&ftimes and earned &lx7 Vote Crate keys&r&f!"
-                    )
+            in runnerUpFloor..Int.MAX_VALUE -> {
+                val runnerUpMessage = Main.instance.config.getString("rewards.runner-up.message") ?: ""
+                    .replace("%hits%", hits.toString())
+                    .replace("%player%", player.name)
+                val runnerUpLoot = Utils.replaceNumberRanges(
+                    Main.instance.config.getString("rewards.runner-up.loot") ?: ""
+                        .replace("%hits%", hits.toString())
+                        .replace("%player%", player.name)
                 )
+                for (level in llamaLevel downTo 1) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), runnerUpLoot)
+                }
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&', runnerUpMessage))
                 player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_FLUTE, 2.0F, 2.0F)
             }
-            in 15..34 -> {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p VoteCrate 5 ${player.name}")
-                player.sendMessage(
-                    ChatColor.translateAlternateColorCodes(
-                        '&',
-                        "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l$hits &r&ftimes and earned &lx5 Vote Crate keys&r&f!"
-                    )
+            in participationFloor..participationCeil -> {
+                val participationMessage = Main.instance.config.getString("rewards.participation.message") ?: ""
+                    .replace("%hits%", hits.toString())
+                    .replace("%player%", player.name)
+                val participationLoot = Utils.replaceNumberRanges(
+                     Main.instance.config.getString("rewards.participation.loot") ?: ""
+                    .replace("%hits%", hits.toString())
+                    .replace("%player%", player.name)
                 )
+                for (level in llamaLevel downTo 1) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), participationLoot)
+                }
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&', participationMessage))
                 player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_FLUTE, 2.0F, 1.0F)
 
             }
             else -> {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "crazycrates give p VoteCrate 3 ${player.name}")
-                player.sendMessage(
-                    ChatColor.translateAlternateColorCodes(
-                        '&',
-                        "&6[&cLarry &7-> &c&lYou&r&6] &fYou hit me &l$hits &r&ftimes and earned &lx3 Vote Crate key&r&f!"
-                    )
-                )
+                val lowEffortMessage = Main.instance.config.getString("rewards.low-effort.message") ?: ""
+                    .replace("%hits%", hits.toString())
+                    .replace("%player%", player.name)
+                val lowEffortLoot = Main.instance.config.getString("rewards.low-effort.loot") ?: ""
+                    .replace("%hits%", hits.toString())
+                    .replace("%player%", player.name)
+                for (level in llamaLevel downTo 1) {
+                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), lowEffortLoot)
+                }
+                player.sendMessage(ChatColor.translateAlternateColorCodes('&', lowEffortMessage))
                 player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_FLUTE, 2.0F, 0.0F)
             }
         }
