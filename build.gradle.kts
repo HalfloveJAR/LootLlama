@@ -79,7 +79,7 @@ tasks {
     }
 
     runServer {
-        minecraftVersion("26.4")
+        minecraftVersion("26.3")
         jvmArgs("-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005")
         pluginJars(shadowJar.flatMap { it.archiveFile })
     }

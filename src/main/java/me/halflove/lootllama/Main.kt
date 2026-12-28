@@ -6,6 +6,7 @@ import me.halflove.lootllama.commands.AdminCommand
 import me.halflove.lootllama.commands.LlamaCommand
 import me.halflove.lootllama.database.DatabaseService
 import me.halflove.lootllama.managers.CommunityPool
+import me.halflove.lootllama.managers.PapiExpansion
 import me.halflove.lootllama.misc.DropItem
 import me.halflove.lootllama.misc.Storage
 import net.milkbowl.vault.economy.Economy
@@ -32,9 +33,14 @@ class Main: JavaPlugin() {
     lateinit var databaseService: DatabaseService
     lateinit var events: Events
     var econ: Economy? = null
+    var papiLoaded: Boolean = false
 
     override fun onEnable(){
         events = Events()
+        if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            Utils.sendDebug(this, "PlaceholderAPI detected, attempting to setup PAPI placeholders")
+            papiLoaded = PapiExpansion(this).register()
+        }
         getCommand("adminllama")?.setExecutor(AdminCommand())
         getCommand("lootllama")?.setExecutor(LlamaCommand())
         Bukkit.getPluginManager().registerEvents(events, this)
