@@ -5,6 +5,7 @@ import org.bukkit.Bukkit
 import org.bukkit.ChatColor
 import org.bukkit.ChatColor.translateAlternateColorCodes
 import org.bukkit.OfflinePlayer
+import org.bukkit.Sound
 import org.bukkit.command.Command
 import org.bukkit.command.CommandExecutor
 import org.bukkit.command.CommandSender
@@ -40,6 +41,7 @@ class LlamaCommand : CommandExecutor {
                 val playerBalance = Main.instance.econ!!.getBalance(sender as OfflinePlayer)
                 if (playerBalance < amount) {
                     sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&cYou don't have enough money to do that!"))
+                    sender.playSound(sender.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 0.0f)
                     return true
                 }
                 Main.instance.econ?.withdrawPlayer(sender as OfflinePlayer, amount)
@@ -50,6 +52,7 @@ class LlamaCommand : CommandExecutor {
                 val percentageProgress = "%.1f".format((amountInPool / poolLimit.toFloat())*100)
                 sender.sendMessage(translateAlternateColorCodes('&', "&aAdded &f$$amount &ato the community Llama fund."))
                 sender.sendMessage(translateAlternateColorCodes('&', "&fThe pool is now at &f$${"%.2f".format(amountInPool)}&7/$poolLimit ($percentageProgress%)"))
+                sender.playSound(sender.location, Sound.BLOCK_CHAIN_PLACE, 2.0f, 2.0f)
                 return true
             }
             else -> {
@@ -61,6 +64,7 @@ class LlamaCommand : CommandExecutor {
 
     private fun commandHelp(sender: CommandSender) {
         sender.sendMessage(ChatColor.translateAlternateColorCodes('&', "&eTry using, &6/Llama add (amount) &eto contribute to the community Llama fund."))
+        if (sender is Player) sender.playSound(sender.location, Sound.BLOCK_NOTE_BLOCK_BIT, 2.0f, 0.0f)
     }
 
 }

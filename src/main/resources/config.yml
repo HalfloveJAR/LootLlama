@@ -2,30 +2,27 @@ debug-log: true
 countdown-time: 25
 
 # How much money needs to be contributed to the pool to trigger a Larry spawn
-community-pool-goal: 400000
+community-pool-goal: 325000
 
 entity:
   name: "&c&lL&6&la&e&lr&a&lr&b&ly"
-  health-per-player: 15.0
+  health-per-player: 20.0
   max-natural-health: 220.0
   # When the entity receives a powerup, the HP gain bypasses the max-natural-health
-  health-per-powerup: 40
+  health-per-powerup: 15
 
 # Event chances are rolled every time the boss entity is hit by a player
 # The higher number for chance, the rarer
 events:
-  ability-chance: 5
+  ability-chance: 4
   # The higher the number the more common the ability
   ability-weight:
     baby: 2
     super-speed: 3
     knockback: 3
     warp: 2
-    grab-loot: 2
+    grab-loot: 3
     grab-key: 1
-
-messages:
-  starts-soon: ""
 
 rewards:
   # Command to run, separate with a semicolon to add weight
@@ -35,21 +32,21 @@ rewards:
   normal-loot:
     message: "&7&oYou pull some loot from Larry's fur! Ouch!"
     loot:
-      - crazycrates give p VoteCrate 1-2 %player%;5
-      - crazycrates give p RareCrate 1-2 %player%;1
-      - give %player% minecraft:diamond 1-2;5
-      - give %player% minecraft:iron_ingot 8-18;5
-      - give %player% minecraft:gold_ingot 16-32;5
-      - give %player% minecraft:emerald 4-8;5
-      - give %player% minecraft:experience_bottle 6-12;5
-      - give %player% minecraft:echo_shard 1-3;3
+      - crazycrates give p VoteCrate 1-2 %player%;6
+      - crazycrates give p RareCrate 1-2 %player%;2
+      - give %player% minecraft:diamond 1-3;4
+      - give %player% minecraft:iron_ingot 6-20;5
+      - give %player% minecraft:gold_ingot 10-30;5
+      - give %player% minecraft:emerald 4-8;4
+      - give %player% minecraft:experience_bottle 4-16;5
+      - give %player% minecraft:echo_shard 1-4;3
   winner:
-    common-message: "&b%player%&f hit Larry the most times and earned a &ewinner reward&r&f (%hits% total hits)!"
+    common-message: "&6&l%player%&r&e hit Larry the most times, since less than 10 people are online, they earned a &6common winner reward&r&7 (%hits% total hits)"
     common-loot:
       - crazycrates give p RareCrate 4-6 %player%;2
-      - points give %player% 400;1
-    players-required-for-rare: 21
-    rare-message: "&b%player%&f hit Larry the most times, and there are 21+ players online- They earned a &6rare winner reward&r&f (%hits% total hits)!"
+      - points give %player% 500;1
+    players-required-for-rare: 10
+    rare-message: "&6&l%player%&r&e hit Larry the most times, and there are 10+ players online- They earned a &6rare winner reward!&r&7 (%hits% total hits)"
     rare-loot:
       - crazycrates give p LegendaryCrate 1-2 %player%;32
       - crazycrates give p Spectral 1 %player%;1

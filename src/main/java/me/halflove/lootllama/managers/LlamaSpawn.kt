@@ -87,7 +87,7 @@ object LlamaSpawn {
 
     private fun upgradeActiveLlama() {
         if (getCurrentState() == LlamaState.SPAWNING) {
-            val healthUpgradeIncrements = Main.instance.config.getInt("entity.health-per-powerup", 40)
+            val healthUpgradeIncrements = Main.instance.config.getInt("entity.health-per-powerup", 15)
             HealthBar.bonusHealthFromPowerup += healthUpgradeIncrements
             spawningLlamaLevel += 1
             Bukkit.broadcastMessage(translateAlternateColorCodes('&', "&6&lA Loot Llama powerup was activated! &r&eLarry will spawn with &f$healthUpgradeIncrements extra health &eand give &fmore completion rewards!"))
