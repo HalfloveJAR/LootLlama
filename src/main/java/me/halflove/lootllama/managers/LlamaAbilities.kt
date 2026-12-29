@@ -135,14 +135,12 @@ object LlamaAbilities {
 
         when (hits) {
             in runnerUpFloor..Int.MAX_VALUE -> {
-                val runnerUpMessage = Main.instance.config.getString("rewards.runner-up.message") ?: ""
-                    .replace("%hits%", hits.toString())
-                    .replace("%player%", player.name)
-                val runnerUpLoot = Utils.replaceNumberRanges(
-                    Main.instance.config.getString("rewards.runner-up.loot") ?: ""
-                        .replace("%hits%", hits.toString())
-                        .replace("%player%", player.name)
-                )
+                var runnerUpMessage = Main.instance.config.getString("rewards.runner-up.message") ?: ""
+                runnerUpMessage = runnerUpMessage.replace("%hits%", hits.toString())
+                runnerUpMessage = runnerUpMessage.replace("%player%", player.name)
+                var runnerUpLoot = Utils.replaceNumberRanges(Main.instance.config.getString("rewards.runner-up.loot") ?: "")
+                runnerUpLoot = runnerUpLoot.replace("%hits%", hits.toString())
+                runnerUpLoot = runnerUpLoot.replace("%player%", player.name)
                 for (level in llamaLevel downTo 1) {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), runnerUpLoot)
                 }
@@ -150,14 +148,12 @@ object LlamaAbilities {
                 player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_FLUTE, 2.0F, 2.0F)
             }
             in participationFloor..participationCeil -> {
-                val participationMessage = Main.instance.config.getString("rewards.participation.message") ?: ""
-                    .replace("%hits%", hits.toString())
-                    .replace("%player%", player.name)
-                val participationLoot = Utils.replaceNumberRanges(
-                     Main.instance.config.getString("rewards.participation.loot") ?: ""
-                    .replace("%hits%", hits.toString())
-                    .replace("%player%", player.name)
-                )
+                var participationMessage = Main.instance.config.getString("rewards.participation.message") ?: ""
+                participationMessage = participationMessage.replace("%hits%", hits.toString())
+                participationMessage = participationMessage.replace("%player%", player.name)
+                var participationLoot = Utils.replaceNumberRanges(Main.instance.config.getString("rewards.participation.loot") ?: "")
+                participationLoot = participationLoot.replace("%hits%", hits.toString())
+                participationLoot = participationLoot.replace("%player%", player.name)
                 for (level in llamaLevel downTo 1) {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), participationLoot)
                 }
@@ -166,12 +162,12 @@ object LlamaAbilities {
 
             }
             else -> {
-                val lowEffortMessage = Main.instance.config.getString("rewards.low-effort.message") ?: ""
-                    .replace("%hits%", hits.toString())
-                    .replace("%player%", player.name)
-                val lowEffortLoot = Main.instance.config.getString("rewards.low-effort.loot") ?: ""
-                    .replace("%hits%", hits.toString())
-                    .replace("%player%", player.name)
+                var lowEffortMessage = Main.instance.config.getString("rewards.low-effort.message") ?: ""
+                lowEffortMessage = lowEffortMessage.replace("%hits%", hits.toString())
+                lowEffortMessage = lowEffortMessage.replace("%player%", player.name)
+                var lowEffortLoot = Utils.replaceNumberRanges(Main.instance.config.getString("rewards.low-effort.loot") ?: "")
+                lowEffortLoot = lowEffortLoot.replace("%hits%", hits.toString())
+                lowEffortLoot = lowEffortLoot.replace("%player%", player.name)
                 for (level in llamaLevel downTo 1) {
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), lowEffortLoot)
                 }
